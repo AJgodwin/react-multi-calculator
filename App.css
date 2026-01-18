@@ -43,6 +43,10 @@ body {
 	gap: 12px;
 }
 
+.row-2 {
+	grid-template-columns: repeat(2, 1fr);
+}
+
 .field { display: flex; flex-direction: column; }
 .label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 
@@ -69,8 +73,42 @@ body {
 .bad { color: var(--bad); }
 .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
 
+.results-grid {
+	margin-top: 12px;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 12px;
+}
+
+.btn-row {
+	margin-top: 8px;
+}
+
+.btn {
+	padding: 10px 14px;
+	background: var(--accent);
+	color: #0b1020;
+	border: none;
+	border-radius: 8px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.btn:hover {
+	filter: brightness(1.05);
+}
+
+.pill {
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: #0b1220;
+	border: 1px solid #1f2937;
+}
+
 .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
 
 @media (max-width: 900px) {
 	.row { grid-template-columns: 1fr; }
+	.row-2 { grid-template-columns: 1fr; }
+	.results-grid { grid-template-columns: 1fr; }
 }

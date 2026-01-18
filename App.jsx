@@ -6,15 +6,13 @@ const toNumber = (value) => {
 	return Number.isFinite(num) ? num : null;
 };
 
-const modSumSquare = (a, b) => {
-	if (b === 0) return null;
-	return (a % b) + (a + b) ** 2;
-};
-
 const safeDivide = (a, b) => {
 	if (b === 0) return null;
 	return a / b;
 };
+
+const sumSquareDigits = (digitsOnly) =>
+	digitsOnly.split('').reduce((sum, d) => sum + Number(d) ** 2, 0);
 
 const evenOdd = (n) => (Number.isInteger(n) ? (n % 2 === 0 ? 'Even' : 'Odd') : null);
 
@@ -31,133 +29,147 @@ class ResultPanel extends React.Component {
 }
 
 function App() {
-	const [a, setA] = useState('');
-	const [b, setB] = useState('');
-	const [op, setOp] = useState('add');
-	const [evenOddInput, setEvenOddInput] = useState('');
+	const [aInput, setAInput] = useState('');
+	const [modValue, setModValue] = useState('');
+	const [modError, setModError] = useState('');
+	const [evenOddValue, setEvenOddValue] = useState('');
+	const [evenOddError, setEvenOddError] = useState('');
 
-	const aNum = toNumber(a);
-	const bNum = toNumber(b);
+	const aNum = toNumber(aInput);
+	const bNum = aNum === null ? null : aNum - 15;
 
-	let arithmeticValue = '';
-	let arithmeticError = '';
+	const hasInput = aInput.trim() !== '';
+	const hasValidNumber = aNum !== null;
 
-	if (a === '' || b === '') {
-		arithmeticError = 'Enter both numbers to calculate.';
-	} else if (aNum === null || bNum === null) {
-		arithmeticError = 'Please enter valid numbers.';
-	} else {
-		switch (op) {
-			case 'add':
-				arithmeticValue = aNum + bNum;
-				break;
-			case 'sub':
-				arithmeticValue = aNum - bNum;
-				break;
-			case 'mul':
-				arithmeticValue = aNum * bNum;
-				break;
-			case 'div':
-				arithmeticValue = safeDivide(aNum, bNum);
-				if (arithmeticValue === null) arithmeticError = 'Division by zero is not allowed.';
-				break;
-			case 'mod_sum_square':
-				arithmeticValue = modSumSquare(aNum, bNum);
-				if (arithmeticValue === null) arithmeticError = 'Second number cannot be 0 for modulo.';
-				break;
-			default:
-				arithmeticError = 'Select a valid operator.';
+	const addVal = hasValidNumber ? aNum + bNum : '';
+	const subVal = hasValidNumber ? aNum - bNum : '';
+	const mulVal = hasValidNumber ? aNum * bNum : '';
+	const divVal = hasValidNumber ? safeDivide(aNum, bNum) : '';
+
+	const expressionVal = hasValidNumber
+		? safeDivide(aNum + bNum, aNum - bNum) * (aNum + bNum)
+		: '';
+
+	const expressionError =
+		hasValidNumber && aNum - bNum === 0
+			? 'Expression invalid because (a - b) = 0.'
+			: '';
+
+	const handleModSumSquare = () => {
+		setModError('');
+		setModValue('');
+		if (!hasInput) {
+			setModError('Enter a number first.');
+			return;
 		}
-	}
+		const digits = aInput.replace(/\D/g, '');
+		if (digits.length === 0) {
+			setModError('No digits found to calculate.');
+			return;
+		}
+		setModValue(sumSquareDigits(digits));
+	};
 
-	const evenOddNum = toNumber(evenOddInput);
-	let evenOddValue = '';
-	let evenOddError = '';
-
-	if (evenOddInput === '') {
-		evenOddError = 'Enter a number to check even/odd.';
-	} else if (evenOddNum === null || !Number.isInteger(evenOddNum)) {
-		evenOddError = 'Enter a valid integer.';
-	} else {
-		evenOddValue = evenOdd(evenOddNum);
-	}
+	const handleEvenOdd = () => {
+		setEvenOddError('');
+		setEvenOddValue('');
+		if (!hasInput) {
+			setEvenOddError('Enter a number first.');
+			return;
+		}
+		if (!hasValidNumber || !Number.isInteger(aNum)) {
+			setEvenOddError('Enter a valid integer.');
+			return;
+		}
+		setEvenOddValue(evenOdd(aNum));
+	};
 
 	return (
 		<div className="app">
 			<header className="header">
-				<h1>React Multi Calculator</h1>
-				<p className="subtitle">Addition, Subtraction, Multiplication, Division, Mod_sum_square, Even/Odd</p>
+				<h1>React Expression Calculator</h1>
+				<p className="subtitle">Add, Subtract, Multiply, Divide + Expression Evaluation</p>
 			</header>
 
 			<section className="card">
-				<h2>Arithmetic & Mod_sum_square</h2>
-				<div className="row">
+				<h2>Expression Inputs</h2>
+				<div className="row row-2">
 					<div className="field">
-						<label className="label" htmlFor="a">First Number</label>
+						<label className="label" htmlFor="a">Enter a</label>
 						<input
 							id="a"
 							className="input"
-							type="number"
-							value={a}
-							onChange={(e) => setA(e.target.value)}
-							placeholder="e.g., 12"
+							type="text"
+							inputMode="numeric"
+							pattern="[0-9]*"
+							value={aInput}
+							onChange={(e) => {
+								setAInput(e.target.value);
+								setModValue('');
+								setModError('');
+								setEvenOddValue('');
+								setEvenOddError('');
+							}}
+							placeholder="e.g., 25"
 						/>
 					</div>
 					<div className="field">
-						<label className="label" htmlFor="b">Second Number</label>
-						<input
-							id="b"
-							className="input"
-							type="number"
-							value={b}
-							onChange={(e) => setB(e.target.value)}
-							placeholder="e.g., 5"
-						/>
-					</div>
-					<div className="field">
-						<label className="label" htmlFor="op">Operator</label>
-						<select id="op" className="input" value={op} onChange={(e) => setOp(e.target.value)}>
-							<option value="add">Addition (+)</option>
-							<option value="sub">Subtraction (-)</option>
-							<option value="mul">Multiplication (×)</option>
-							<option value="div">Division (÷)</option>
-							<option value="mod_sum_square">Mod_sum_square</option>
-						</select>
+						<label className="label">Computed b = a - 15</label>
+						<div className="pill">{hasValidNumber ? bNum : '-'}</div>
 					</div>
 				</div>
 
-				<p className="hint">
-					Mod_sum_square is computed as: (a % b) + (a + b)^2
-				</p>
+				{!hasInput && (
+					<div className="result bad">Enter a value for a to compute results.</div>
+				)}
+				{hasInput && !hasValidNumber && (
+					<div className="result bad">Please enter a valid number.</div>
+				)}
 
-				<ResultPanel
-					title="Result"
-					value={arithmeticValue}
-					error={arithmeticError}
-				/>
+				{hasValidNumber && (
+					<div className="results-grid">
+						<ResultPanel title="Addition (a+b)" value={addVal} />
+						<ResultPanel title="Subtraction (a-b)" value={subVal} />
+						<ResultPanel title="Multiplication (a×b)" value={mulVal} />
+						<ResultPanel
+							title="Division (a÷b)"
+							value={divVal}
+							error={divVal === null ? 'Division by zero is not allowed.' : ''}
+						/>
+						<ResultPanel
+							title="Expression Result"
+							value={expressionVal}
+							error={expressionError}
+						/>
+					</div>
+				)}
+				<p className="hint">
+					Expression: Result = (a + b) / (a - b) * (a + b), where b = a - 15
+				</p>
 			</section>
 
 			<section className="card">
-				<h2>Even / Odd Checker</h2>
-				<div className="row">
-					<div className="field">
-						<label className="label" htmlFor="evenOdd">Number</label>
-						<input
-							id="evenOdd"
-							className="input"
-							type="number"
-							value={evenOddInput}
-							onChange={(e) => setEvenOddInput(e.target.value)}
-							placeholder="e.g., 21"
-						/>
-					</div>
+				<h2>MoD_Sum_square</h2>
+				<p className="hint">
+					Click to compute the sum of squares of digits of a.
+				</p>
+				<div className="btn-row">
+					<button className="btn" type="button" onClick={handleModSumSquare}>
+						MoD_Sum_square
+					</button>
 				</div>
+				<ResultPanel title="Sum of squares" value={modValue} error={modError} />
+			</section>
 
-				<ResultPanel
-					title="Even/Odd"
-					value={evenOddValue}
-					error={evenOddError}
-				/>
+			<section className="card">
+				<h2>Even_ODD</h2>
+				<p className="hint">Click to check whether a is even or odd.</p>
+				<div className="btn-row">
+					<button className="btn" type="button" onClick={handleEvenOdd}>
+						Even_ODD
+					</button>
+				</div>
+				<ResultPanel title="Even/Odd" value={evenOddValue} error={evenOddError} />
 			</section>
 
 			<footer className="footer">Built with React 18</footer>
